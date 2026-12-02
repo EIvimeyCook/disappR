@@ -78,12 +78,16 @@ extra <- c(
   "  assign('REPORT_HTML', rep_html, envir = CAP); assign('REPORT_TXT', rep_txt, envir = CAP)")
 src2 <- c(src[seq_len(i_touch - 1)], capture, src[(i_touch_end + 1):(i_end - 1)], extra, src[i_end:length(src)])
 src2 <- sub("if (!interactive()) quit(status = 1)", "invisible(NULL)", src2, fixed = TRUE)
+# also capture the saved results and the evidence summary right after every save button has been pressed (the session
+# clears its saved results later on)
+i_saved <- grep('cat("Saved results:"', src2, fixed = TRUE)[1]
+src2 <- append(src2, c("  assign('SAVED_ALL', saved_results(), envir = CAP)", "  touch(output, 'evidence_summary')"), after = i_saved)
 tf <- tempfile(fileext = ".R"); writeLines(src2, tf)
 app_env <- new.env()
 sys.source(tf, envir = app_env)
 CAP <- app_env$CAP
 if (length(app_env$problems)) problems <- c(problems, paste("App session:", app_env$problems))
-outs <- setdiff(ls(CAP), c("SAVED", "REPORT_HTML", "REPORT_TXT"))
+outs <- setdiff(ls(CAP), c("SAVED", "SAVED_ALL", "REPORT_HTML", "REPORT_TXT"))
 out_text <- vapply(outs, function(k) squash(flat(get(k, envir = CAP))), character(1))
 names(out_text) <- sub("#.*$", "", outs)
 for (nm in unique(names(out_text))) scan_banned(paste(out_text[names(out_text) == nm], collapse = " "), paste0("Output '", nm, "'"))
@@ -92,8 +96,9 @@ expect_phrase(by_out("gamm_guide_ui"), "1. Is there evidence that the trait chan
 expect_phrase(by_out("gamm_guide_ui"), "4. Is the trait linked to lifespan (ALR or LS) or AFR, and does the link change with age?", "Output 'gamm_guide_ui'")
 expect_phrase(by_out("gamm_guide_ui"), "5. What age pattern does the model estimate?", "Output 'gamm_guide_ui'")
 expect_phrase(by_out("coef_interpretation"), "consistent with", "Output 'coef_interpretation'")
+expect_phrase(by_out("evidence_summary"), "pattern consistent with", "Output 'evidence_summary'")
 expect_phrase(by_out("evidence_summary"), "has the lowest AIC", "Output 'evidence_summary'")
-saved <- get("SAVED", envir = CAP)
+saved <- c(get("SAVED_ALL", envir = CAP), get("SAVED", envir = CAP))
 saved_text <- squash(vapply(saved, function(e) paste(c(e$title, e$text, e$meaning), collapse = " "), character(1)))
 scan_banned(saved_text, "Saved results")
 expect_phrase(saved_text, "Peak age and onset of the final decline", "Saved results")

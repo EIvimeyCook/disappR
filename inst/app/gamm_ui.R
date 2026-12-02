@@ -62,7 +62,7 @@ gamm_tab_ui <- function() {
       tabPanel("Model output", icon = icon("table-list"),
         fluidRow(
           box(width = 12, title = info_title("Reading this GAMM, step by step", "gamm_guide"), status = "primary", solidHeader = TRUE,
-            uiOutput("gamm_guide_ui"))
+            reading_note(), uiOutput("gamm_guide_ui"))
         ),
         fluidRow(
           box(width = 12, title = info_title("What does each term of the GAMM estimate?", "gamm_output"), status = "primary", solidHeader = TRUE,
@@ -96,19 +96,19 @@ gamm_tab_ui <- function() {
       tabPanel("Ageing rate", icon = icon("arrow-trend-down"),
         fluidRow(
           box(width = 12, title = info_title("Where does the trait change with age?", "gamm_deriv"), status = "info", solidHeader = TRUE,
-            p(class = "small-note", "Where the 95% interval excludes zero, the trait changes significantly with age."),
+            p(class = "small-note", "Where the 95% interval excludes zero, there is evidence that the trait is changing at that age. Few individuals reach the oldest ages, so read the end of the curve with care."),
             fluidRow(
               column(7, plotOutput("gamm_deriv_plot", height = 380)),
               column(5, h5(strong("Periods of significant change")), tableOutput("gamm_periods_table"),
                      h5(strong(info_title("Peak age and onset of the final decline", "peak_onset"))), tableOutput("gamm_peak_table"))),
-            look_for("runs of red (significant decline) and blue (significant increase) points; the onset of senescence is where the final decline begins."),
+            look_for("runs of red (decline) and blue (increase) points, where the interval excludes zero. The onset of the final decline marks senescence only if lower values mean deterioration for this trait."),
             save_button("save_gamm_deriv"))
         )
       ),
       # ------------------------------------------------------------------ Selective disappearance
       tabPanel("Selective disappearance", icon = icon("user-minus"),
         fluidRow(
-          box(width = 5, title = info_title("Does selective disappearance or appearance shape the curve?", "gamm_proxy"), status = "info", solidHeader = TRUE,
+          box(width = 5, title = info_title("Do lifespan (ALR) or AFR terms change the curve?", "gamm_proxy"), status = "info", solidHeader = TRUE,
             h5(strong("Proxy terms in the fitted model")), tableOutput("gamm_proxy_terms_table"),
             actionButton("gamm_run_proxy", "Compare proxy forms (ML, same records)", class = "btn-default", icon = icon("scale-balanced")),
             uiOutput("gamm_engine_note_proxy"),
@@ -116,15 +116,15 @@ gamm_tab_ui <- function() {
             uiOutput("gamm_proxy_tables"),
             save_button("save_gamm_proxy")),
           box(width = 7, title = "How far do the proxy terms move the curve?", status = "info", solidHeader = TRUE,
-            p(class = "small-note", "The curve without ALR, lifespan or AFR terms (a naive analysis) against the fitted model's curve. A gap means selective disappearance or appearance distorts the naive curve. A linear proxy often changes it little, because individual random intercepts already absorb level differences."),
+            p(class = "small-note", "The curve without ALR, lifespan or AFR terms (a naive analysis) against the fitted model's curve. A gap shows how much the lifespan and AFR terms change the estimated curve: it is consistent with selective disappearance or appearance, but does not prove it. A linear proxy often changes it little, because individual random intercepts already absorb level differences."),
             plotOutput("gamm_naive_plot", height = 380),
-            look_for("whether the two curves differ in shape (age-dependent selective disappearance) or only in level (age-independent)."))
+            look_for("whether the two curves differ in shape (consistent with age-dependent selective disappearance) or only in level (age-independent), and whether something else, such as individuals ageing at different rates, could explain the difference."))
         )
       ),
       # ------------------------------------------------------------------ Groups
       tabPanel("Groups", icon = icon("people-group"),
         fluidRow(
-          box(width = 12, title = info_title("Do groups age differently?", "gamm_groups"), status = "info", solidHeader = TRUE,
+          box(width = 12, title = info_title("Do the groups' age curves differ?", "gamm_groups"), status = "info", solidHeader = TRUE,
             uiOutput("gamm_groups_note"),
             tags$details(class = "info-more", open = NA, tags$summary("Which group structure? G, GS, GI, S and I explained"),
               div(class = "info-more-body", tags$table(class = "table table-condensed small-note",

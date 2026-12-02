@@ -434,7 +434,7 @@ ui <- dashboardPage(
                 tags$li(strong("AFR"), " \u2014 age at first observation."),
                 tags$li(strong("ALR"), " \u2014 age at last record, used as a proxy for lifespan."),
                 tags$li(strong("LS"), " \u2014 known lifespan, where you have it."),
-                tags$li(strong("Among-individual term"), " \u2014 the ALR, LS, AFR or mean-age term that carries the correction for who is present."),
+                tags$li(strong("Among-individual term"), " \u2014 the ALR, LS, AFR or mean-age term that adjusts for which individuals are still present."),
                 tags$li(strong("Within-individual change"), " \u2014 how a trait changes as one individual ages, which is what you want to estimate."),
                 tags$li(strong("AIC, \u0394AIC"), " \u2014 model fit penalised for complexity; lower is better, and models within 2 AIC of the best are equally supported."),
                 tags$li(strong("Random slope"), " \u2014 lets each individual have its own ageing rate (or curvature)."),
@@ -460,6 +460,7 @@ ui <- dashboardPage(
           start_with = "comparing how the trait changes with age across different bins of ALR, AFR or LS, or how the trait changes with these across different bins of age.",
           then = "evaluate terminal investment and the selection differentials that might mediate selective processes."
           ),
+        reading_note(),
         fluidRow(
           box(width = 12, title = info_title("Set the number of bins and the selection term of interest", "visual_settings"), status = "primary", solidHeader = TRUE,
             fluidRow(
@@ -491,7 +492,7 @@ ui <- dashboardPage(
                      column(4, checkboxInput("weight_diff", "Inverse-variance weights", FALSE)),
                      column(4, checkboxInput("diff_points", "Show individual points", TRUE))),
             plotOutput("bin_diff_plot", height = 520),
-            look_for("whether the line sits flat at zero (no selective process), stays at a constant non-zero value across age (an age-independent selective process), or becomes steeper or shallower with age (an age-dependent selective process)."),
+            look_for("whether the line sits flat at zero (no clear sign of a selective process), stays at a constant non-zero value across age (an age-independent selective process), or becomes steeper or shallower with age (an age-dependent selective process)."),
             save_button("save_a1_diff"))
         ),
         fluidRow(
@@ -499,7 +500,7 @@ ui <- dashboardPage(
             fluidRow(column(6, checkboxInput("a2_points", "Show individual points (jittered)", TRUE)),
                      column(6, checkboxInput("show_legend_a2", "Show bin legend", TRUE))),
             plotOutput("a2_plot", height = 520),
-            look_for("whether the slope is flat at zero (no selective process), constant and different from zero (an age-independent selective process), or changes in steepness across age bins (an age-dependent selective process). For count traits the slope can change through scale alone, so compare against the log scale."),
+            look_for("whether the slope is flat at zero (no clear sign of a selective process), constant and different from zero (an age-independent selective process), or changes in steepness across age bins (an age-dependent selective process). For count traits the slope can change through scale alone, so compare against the log scale."),
             save_button("save_a2"))
         ),
         fluidRow(
@@ -524,7 +525,7 @@ ui <- dashboardPage(
       tabItem(tabName = "sampling",
         page_title("Is my data complete, and how does that affect which among-individual term best accounts for selective processes?"),
         guide_box("sampling",
-          goal = "Decide whether age at last record is a reasonable stand-in for lifespan, and whether gaps in the sampling could distort the analysis. The among-individual term often carries the statistical correction for selective processes. When sampling is complete and AFR does not vary, mean age and LS are perfect proxies of lifespan, so they correct among individuals just as lifespan would. But mean age is a consequence of sampling design and missingness: when AFR varies, sampling is heterogeneous, or data go missing, mean age generally becomes a worse proxy of lifespan than ALR, and so corrects among-individual processes less well.",
+          goal = "Decide whether age at last record is a reasonable stand-in for lifespan, and whether gaps in the sampling could distort the analysis. The among-individual term often carries the statistical adjustment for selective processes. When sampling is complete and AFR does not vary, mean age and LS are perfect proxies of lifespan, so they correct among individuals just as lifespan would. But mean age is a consequence of sampling design and missingness: when AFR varies, sampling is heterogeneous, or data go missing, mean age generally becomes a worse proxy of lifespan than ALR, and so corrects among-individual processes less well.",
           start_with = "the sampling grid and the proxy guidance: they tell you how much of the expected record is missing and which proxy better tracks lifespan.",
           then = "the missingness figures, to see what type of missingness you have."
           ),
@@ -781,14 +782,14 @@ ui <- dashboardPage(
           fluidRow(
             box(width = 12, title = info_title("What does each term in the model predict, and what is the estimated age effect?", "coefficients"), status = "primary", solidHeader = TRUE,
                 uiOutput("coef_model_ui"), tableOutput("coef_table"),
-                h5(strong("What the selection terms suggest")), uiOutput("coef_interpretation"),
+                h5(strong("What the selection terms suggest")), reading_note(), uiOutput("coef_interpretation"),
                 h5(info_title("Random effects", "varcomp")), tableOutput("coef_re_table"), uiOutput("coef_re_flags"),
                 tags$details(class = "info-more", tags$summary("Scaling constants"),
                              div(class = "info-more-body", tableOutput("scaling_table"))),
                 save_button("save_coefs"))
           ),
           fluidRow(
-            box(width = 12, title = info_title("Peak age and onset of senescence in each model", "peak_onset"), status = "primary", solidHeader = TRUE,
+            box(width = 12, title = info_title("Peak age and onset of the final decline in each model", "peak_onset"), status = "primary", solidHeader = TRUE,
                 p(class = "small-note", "From each model's predicted trajectory (the model-predictions figure). 95% CIs: 1,000 draws of the fixed effects."),
                 tableOutput("peak_table"),
                 uiOutput("peak_sentences"),
@@ -843,7 +844,7 @@ ui <- dashboardPage(
                 fluidRow(
                   column(6,
                     h5(info_title("Effect sizes", "effect_sizes")),
-                    p(class = "small-note", "How much the correction changed the answer, on the trait's own scale."),
+                    p(class = "small-note", "How much adding lifespan or AFR terms changed the answer, on the trait's own scale."),
                     actionButton("run_effects", "Compute effect sizes", class = "btn-default btn-block-space", icon = icon("ruler")),
                     tableOutput("effect_table"),
                     save_button("save_effects")),
@@ -902,7 +903,7 @@ ui <- dashboardPage(
         fluidRow(
           box(width = 12, title = info_title("Evidence summary: what do the saved results suggest?", "evidence"),
               status = "primary", solidHeader = TRUE,
-              uiOutput("evidence_summary"))
+              reading_note(), uiOutput("evidence_summary"))
         ),
         fluidRow(
           box(width = 12, title = info_title("Auto-written methods", "methods_text"), status = "primary", solidHeader = TRUE,

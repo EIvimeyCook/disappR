@@ -1,3 +1,30 @@
+# disappR 0.25.4
+
+* **More cautious, precise wording of results** (build stamp 0.25.4-2026-12-02), following an external review. The app
+  now states what a model estimated first and treats biological explanations as consistent with the result, not as
+  established by it. Estimates, p-values, model rankings and every other number are unchanged.
+  - Verdicts say "consistent with ... selective disappearance" instead of "points to", "shows" or "is biased", and name
+    the alternatives the app's own checks found: individuals ageing at different rates, records that go missing and a
+    wrong ageing function. "No selective disappearance" now reads "no clear evidence of selective disappearance",
+    which does not rule it out.
+  - "Best model" and "best supported" now read "has the lowest AIC"; "corrected" curves are now curves "with lifespan or
+    AFR terms", and "the correction" is now "adding lifespan terms".
+  - Help texts: a rising hazard is consistent with actuarial senescence only when disappearing means dying; terminal
+    change can overlap with ageing; flat diagnostics are "no clear sign" of selection rather than "no selection".
+  - Step 7 (GAMMs): the five guide questions are reworded ("Is there evidence that the trait changes with age?";
+    "Is the trait linked to lifespan (ALR or LS) or AFR, and does the link change with age?"); an AFR × age smooth is
+    labelled selective appearance, not disappearance; the derivative plot labels intervals below or above zero
+    rather than "significant decline".
+  - "Onset of senescence" is now "onset of the final decline", with a note that it marks senescence only when lower
+    values mean deterioration for the trait.
+  - One short note, "Reading these results", sits above the panels that draw conclusions (steps 2, 5 and 7, and the
+    summary) and in the report's evidence summary.
+  - Fix: a saved result consistent with one process but showing no clear evidence of another (for example
+    age-dependent selective disappearance and no selective appearance) was read as "no selective disappearance" in the
+    summary's agreement check.
+  - `tests/scripts/wording_audit.R` checks the interface, every output of a full app session, the saved results and
+    both reports for the old wording, and that the new wording appears where it should.
+
 # disappR 0.25.3
 
 * **Step 4: "All individuals' trajectories"** (build stamp 0.25.3-2026-11-27). A new figure draws the chosen ageing

@@ -261,7 +261,7 @@ test_that("the gap statistics read a rising gap as age-dependent", {
 
 test_that("headlines put the level and the process in capitals, and the gap caveat is a footnote", {
   g <- grade_evidence(list(entry(list(type = "visual", kind = "none", slope = 0, mean_gap = 0)), entry(mv("none"))))
-  expect_match(g$headline, "NO SELECTIVE DISAPPEARANCE", fixed = TRUE)
+  expect_match(g$headline, "NO CLEAR EVIDENCE of selective disappearance", fixed = TRUE)
   vis_gap <- list(type = "visual", kind = "age_dependent", slope = 0.02, mean_gap = 0.1,
                   gap = list(kind = "none", level = 0.01, p_level = 0.5, trend = 0.001, p_trend = 0.6))
   g2 <- grade_evidence(list(entry(vis_gap), entry(mv("age_dependent"))))

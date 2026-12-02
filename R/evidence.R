@@ -417,7 +417,7 @@ grade_evidence <- function(entries, trait = "the trait") {
       s <- slope_fits[[length(slope_fits)]]
       holds <- identical(s$kind, "age_dependent") && (!is.finite(s$p_interaction) || s$p_interaction < EVIDENCE_ALPHA)
       lines[[length(lines) + 1]] <- line("Random-slope sensitivity", if (holds) "supports" else "contradicts",
-        if (holds) "the age-dependent model is still preferred with random slopes, suggesting that the interaction term's influence is not via explaining heterogeneity in ageing, but via accounting for age-dependent selective disappearance" else "the age-dependent model is no longer preferred once random slopes are fitted")
+        if (holds) "the age-dependent model is still preferred with random slopes, so the interaction is unlikely to come only from individuals ageing at different rates" else "the age-dependent model is no longer preferred once random slopes are fitted")
       if (!holds) fails <- c(fails, "slopes")
     }
   }
@@ -482,7 +482,7 @@ grade_evidence <- function(entries, trait = "the trait") {
   ## what explains a weak result
   explanation <- NULL
   if ("slopes" %in% fails || "permutation" %in% fails)
-    explanation <- "The model's support is better explained by individuals ageing at different rates than by selective disappearance."
+    explanation <- "The model's support may come from individuals ageing at different rates rather than from selective disappearance."
   else if ("shape" %in% caveats && level != "strong")
     explanation <- "Resolve the ageing function first: a misspecified shape can produce this result."
   else if (identical(bias, "High"))
@@ -490,11 +490,11 @@ grade_evidence <- function(entries, trait = "the trait") {
 
   finding <- finding_sentence(kind, mv, vis, trait)
   headline <- switch(level,
-    strong = sprintf("STRONG evidence: the saved results consistently suggest %s.", toupper(KIND_TEXT[[kind]])),
-    moderate = sprintf("MODERATE evidence: the saved results suggest %s, but some checks are incomplete or carry caveats.", toupper(KIND_TEXT[[kind]])),
-    weak = sprintf("WEAK evidence for %s.", toupper(KIND_TEXT[[kind]])),
+    strong = sprintf("STRONG evidence of a pattern consistent with %s: the saved results agree.", toupper(KIND_TEXT[[kind]])),
+    moderate = sprintf("MODERATE evidence of a pattern consistent with %s: some checks are incomplete or carry caveats.", toupper(KIND_TEXT[[kind]])),
+    weak = sprintf("WEAK evidence of a pattern consistent with %s.", toupper(KIND_TEXT[[kind]])),
     mixed = "MIXED evidence: the saved results point in different directions.",
-    none = "The saved results are consistent with NO SELECTIVE DISAPPEARANCE.",
+    none = "NO CLEAR EVIDENCE of selective disappearance in the saved results. This does not rule it out.",
     "Not enough saved evidence to summarise yet.")
   order_keys <- if (identical(kind, "age_dependent")) c("visual", "models", "shape", "slopes", "permutation", "missingness")
                 else c("visual", "models", "shape", "permutation", "missingness")
@@ -546,7 +546,7 @@ model_set_reading <- function(mv) {
     nxt <- mv$next_model %||% NA_character_
     gap <- mv$gap_next %||% NA_real_
     m1 <- mv$gap_m1 %||% NA_real_
-    return(list(clear = TRUE, note = paste0(mv$best, " best; ",
+    return(list(clear = TRUE, note = paste0(mv$best, " has the lowest AIC; ",
       if (!is.na(nxt) && is.finite(gap)) sprintf("the next model, %s, is %.1f AIC behind", nxt, gap) else "no other model is within 2 AIC",
       if (is.finite(m1) && !identical(nxt, "Model 1") && !identical(mv$best, "Model 1")) sprintf("; Model 1 is %.1f AIC behind", m1) else "")))
   }
@@ -554,7 +554,7 @@ model_set_reading <- function(mv) {
   simplest <- if (length(d) && all(sup %in% names(d))) { d <- d[sup]; paste(names(d)[d == min(d)], collapse = " or ") } else NA_character_
   others <- setdiff(sup, mv$best)
   list(clear = FALSE,
-       note = sprintf("%s best, but %s %s within 2 AIC of it, so the supported set is %s. Parsimony suggests interpreting the simplest%s.",
+       note = sprintf("%s has the lowest AIC, but %s %s within 2 AIC of it, so the supported set is %s. Parsimony suggests interpreting the simplest%s.",
                       mv$best, paste(others, collapse = ", "), if (length(others) > 1) "are" else "is", paste(sup, collapse = ", "),
                       if (!is.na(simplest)) paste0(", ", simplest) else " of them"))
 }
@@ -617,8 +617,8 @@ grade_appearance <- function(entries, trait = "the trait") {
     } else {
       close <- is.finite(mv$appearance_gap %||% NA_real_) && mv$appearance_gap < 2
       lines[[length(lines) + 1]] <- line("Model comparison (Models 7\u201310)", if (close) "caveat" else "supports",
-        if (close) paste0(sprintf("The best model with AFR, %s, is within 2 AIC of the best model. ", mv$appearance_model), rd$note)
-        else sprintf("the best model with AFR, %s, is %.1f AIC behind the best model (%s)", mv$appearance_model, mv$appearance_gap, mv$best))
+        if (close) paste0(sprintf("The lowest-AIC model with AFR, %s, is within 2 AIC of the lowest-AIC model overall. ", mv$appearance_model), rd$note)
+        else sprintf("the lowest-AIC model with AFR, %s, is %.1f AIC behind the lowest-AIC model overall (%s)", mv$appearance_model, mv$appearance_gap, mv$best))
     }
   }
   miss_all <- all_evidence(entries, "missingness")
@@ -652,10 +652,10 @@ grade_appearance <- function(entries, trait = "the trait") {
     else sprintf("%s differs between early- and late-entering individuals by a similar amount at all ages", tr)
   } else sprintf("there is no clear difference in %s between early- and late-entering individuals", tr)
   headline <- switch(level,
-    moderate = sprintf("MODERATE evidence: the saved results suggest %s.", toupper(KIND_TEXT_APP[[kind]])),
-    weak = sprintf("WEAK evidence for %s.", toupper(KIND_TEXT_APP[[kind]])),
+    moderate = sprintf("MODERATE evidence of a pattern consistent with %s.", toupper(KIND_TEXT_APP[[kind]])),
+    weak = sprintf("WEAK evidence of a pattern consistent with %s.", toupper(KIND_TEXT_APP[[kind]])),
     mixed = "MIXED evidence: the saved results point in different directions.",
-    none = "The saved results are consistent with NO SELECTIVE APPEARANCE.",
+    none = "NO CLEAR EVIDENCE of selective appearance in the saved results. This does not rule it out.",
     "Not enough saved evidence to summarise yet.")
   list(level = level, headline = headline, finding = finding, kind = kind, lines = do.call(rbind, lines),
        explanation = NULL, pending = pending,

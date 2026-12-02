@@ -753,7 +753,7 @@ gamm_proxy_refit <- function(proxy, prox, pf, afr_form) {
   for (p in names(v)) {
     f <- fitted[[p]] %||% "none"
     if (identical(v[[p]], "age_dependent") && !f %in% c("ti", "vc"))
-      msg <- c(msg, sprintf("Refit with an age-dependent %s form (Fit tab, %s): the fitted model has %s, so the curve shown is biased in shape.",
+      msg <- c(msg, sprintf("Refit with an age-dependent %s form (Fit tab, %s): the fitted model has %s, so the curve shown may be wrong in shape.",
                             p, if (p == "AFR") "'AFR ... entered as'" else "'...entered as'", if (identical(f, "none")) paste("no", p, "term") else paste("a", f, p, "term")))
     else if (identical(v[[p]], "age_independent") && identical(f, "none"))
       msg <- c(msg, sprintf("Refit with a linear %s term: without it the curve mixes selective %s with ageing.", p, if (p == "AFR") "appearance" else "disappearance"))
@@ -773,20 +773,20 @@ gamm_guide <- function(r, o, poly = NULL, groups = NULL, proxy = NULL) {
   if (nrow(age)) {
     sig <- is.finite(age$P) & age$P < 0.05
     a <- if (nrow(age) == 1) {
-      if (sig) sprintf("Yes. The smooth of age differs from a flat line (%s = %s, p %s): the trait changes with age.", attr(sm, "stat"), format_num(age$Statistic, 3), gamm_p_words(age$P))
-      else sprintf("Not clearly (p %s). With few old individuals a real decline can be missed.", gamm_p_words(age$P))
+      if (sig) sprintf("Yes: the smooth of age differs from a flat line (%s = %s, p %s), so there is evidence that the trait changes with age. Check the curve and its interval before describing the change.", attr(sm, "stat"), format_num(age$Statistic, 3), gamm_p_words(age$P))
+      else sprintf("No clear evidence (p %s). This does not mean the trait is constant with age: with few old individuals a decline can be missed.", gamm_p_words(age$P))
     } else sprintf("Group by group: %s (each tests that curve or deviation against a flat line).",
                    paste(sprintf("%s p %s", age$Description, vapply(age$P, gamm_p_words, "")), collapse = "; "))
     pc <- if (is.data.frame(poly) && nrow(poly)) paste(" Formal comparison:", gamm_poly_reading(poly)[1]) else ""
-    out[[length(out) + 1]] <- item("1. Does the trait change with age at all?", paste0(a, pc),
+    out[[length(out) + 1]] <- item("1. Is there evidence that the trait changes with age?", paste0(a, pc),
       if (is.null(poly)) "Run 'Is a smooth needed?' below to test this formally." else "")
   }
   # 2. is a curve needed, or would a straight line or polynomial do?
   if (nrow(age)) {
     e <- age$edf
-    a <- paste0(sprintf("edf (1 = straight line, 2\u20133 = gentle curve, >3 = complex shape): %s.",
+    a <- paste0(sprintf("The edf measures how curved the fitted smooth is (about 1 = a straight line; higher = more curved): %s.",
                         paste(sprintf("%s edf %s (%s)", if (nrow(age) > 1) age$Description else "age", format_num(e, 3), age$Shape), collapse = "; ")),
-                if (any(e < 1.5)) " A linear age effect would do." else "")
+                if (any(e < 1.5)) " The smooth is close to a straight line: compare it with a linear age effect before choosing the simpler model." else "")
     if (is.data.frame(poly) && nrow(poly)) a <- paste(a, paste(gamm_poly_reading(poly)[-1], collapse = " "))
     out[[length(out) + 1]] <- item("2. Is a curve needed, or would a straight line or polynomial do?", a,
       "")
@@ -800,12 +800,12 @@ gamm_guide <- function(r, o, poly = NULL, groups = NULL, proxy = NULL) {
     gm <- pr[startsWith(pr$Term, s$group), , drop = FALSE]
     lvl <- if (nrow(gm)) paste0(" Overall level: ", paste(sprintf("%s by %s (p %s)", sub(", against the reference level$", " differs from the reference level", gm$Description), format_num(gm$Estimate, 3), vapply(gm$P, gamm_p_words, "")), collapse = "; "), ".") else ""
     a <- paste0(sprintf("This fit uses structure %s: %s.", st, desc), lvl,
-                if (st %in% c("GS", "GI")) " A significant group row in the smooth table means that group's shape differs from the common curve." else "",
+                if (st %in% c("GS", "GI")) " A significant group row in the smooth table suggests that group's curve differs in shape from the common curve." else "",
                 if (st %in% c("S", "I")) " Each group's p-value tests whether that group changes with age, not whether groups differ: compare structures for that." else "")
     if (is.list(groups) && isTRUE(groups$ok)) a <- paste(a, "Comparison:", groups$verdict)
     best <- if (is.list(groups) && isTRUE(groups$ok) && is.data.frame(groups$table) && any(is.finite(groups$table$AIC))) groups$table$Model[which.min(groups$table$AIC)] else NA_character_
-    out[[length(out) + 1]] <- item("3. Do the groups age differently, and which group structure fits?", a,
-      if (is.null(groups)) "Press 'Compare group structures' (Groups tab): if G is within 2 AIC of the best, the groups do not clearly age differently."
+    out[[length(out) + 1]] <- item("3. Do the groups' age curves differ, and which group structure fits?", a,
+      if (is.null(groups)) "Press 'Compare group structures' (Groups tab): if G is within 2 AIC of the best, there is no clear evidence that the groups' curves differ."
       else if (!is.na(best) && !identical(best, st)) sprintf("The comparison supports structure %s, not the %s fitted here: choose %s under 'Group curves' on the Fit tab and refit.", best, st, best)
       else "")
   }
@@ -816,22 +816,22 @@ gamm_guide <- function(r, o, poly = NULL, groups = NULL, proxy = NULL) {
     sml <- sm[grepl("ALR|LS|AFR", sm$Smooth), , drop = FALSE]
     bits <- c(
       if (nrow(lin)) paste(vapply(seq_len(nrow(lin)), function(i) sprintf("%s: %s per year (p %s), %s", lin$Term[i], format_num(lin$Estimate[i], 3), gamm_p_words(lin$P[i]),
-        if (is.finite(lin$P[i]) && lin$P[i] < 0.05) sprintf("so individuals with a %s differ in trait level by the same amount at every age (age-independent selective %s)",
+        if (is.finite(lin$P[i]) && lin$P[i] < 0.05) sprintf("so individuals with a %s differ in trait level by a similar amount at every age (consistent with age-independent selective %s)",
                                                             switch(lin$Term[i], AFR = "later AFR", LS = "longer lifespan", "later last record (ALR)"), if (lin$Term[i] == "AFR") "appearance" else "disappearance")
         else "no clear age-independent effect"), ""), collapse = "; "),
       if (nrow(sml)) paste(vapply(seq_len(nrow(sml)), function(i) sprintf("%s: p %s, %s", sml$Description[i], gamm_p_words(sml$P[i]),
-        if (grepl("^ti\\(|:\\.(ALR|LS|AFR)_c$", sml$Smooth[i])) { if (is.finite(sml$P[i]) && sml$P[i] < 0.05) "so the proxy's effect changes with age (age-dependent selective disappearance: the naive curve is distorted in shape)" else "no clear evidence that the proxy's effect changes with age" }
+        if (grepl("^ti\\(|:\\.(ALR|LS|AFR)_c$", sml$Smooth[i])) { if (is.finite(sml$P[i]) && sml$P[i] < 0.05) sprintf("so the proxy's link with the trait changes with age (consistent with age-dependent selective %s; a curve without the proxy may be wrong in shape)", if (grepl("AFR", sml$Smooth[i])) "appearance" else "disappearance") else "no clear evidence that the proxy's link with the trait changes with age" }
         else { if (is.finite(sml$P[i]) && sml$P[i] < 0.05) "a non-linear but age-independent effect" else "no clear effect" }), ""), collapse = "; "))
     agedep <- nrow(sml) && any(grepl("^ti\\(|:\\.(ALR|LS|AFR)_c$", sml$Smooth) & is.finite(sml$P) & sml$P < 0.05)
-    out[[length(out) + 1]] <- item("4. Does selective disappearance or appearance shape the curve?",
+    out[[length(out) + 1]] <- item("4. Is the trait linked to lifespan (ALR or LS) or AFR, and does the link change with age?",
       paste0(paste(bits[nzchar(bits)], collapse = ". "), ".",
              if (agedep && s$individual %in% c("ri", "rs") && !any(unlist(proxy$verdicts) %in% "age_dependent")) " Caution: individuals that simply age differently can produce this effect with a random intercept or slope; refit with 'Random smooth per individual' and compare again before interpreting it." else ""),
       if (is.null(proxy)) "Press 'Compare proxy forms' (Selective disappearance tab) to test whether the proxy matters and whether its effect changes with age."
       else paste(c("Comparison:", unlist(proxy$texts), gamm_proxy_refit(proxy, prox, pf, r$afr_form %||% "none")), collapse = " "))
   }
   # 5. the pattern
-  out[[length(out) + 1]] <- item("5. What is the pattern of ageing?",
-    "See the curve (Fit tab) and, on the Ageing rate tab, where the trait changes significantly, the peak age and the onset of decline.",
+  out[[length(out) + 1]] <- item("5. What age pattern does the model estimate?",
+    "See the curve (Fit tab) and, on the Ageing rate tab, the ages where the slope's 95% interval excludes zero, the peak age and the onset of the final decline.",
     "Describe change from where the slope's interval excludes zero, not from wiggles in the curve.")
   out
 }
@@ -897,7 +897,7 @@ gamm_output_reading <- function(o) {
                           gamm_p_words(prox$P[i]),
                           if (is.finite(prox$P[i]) && prox$P[i] < 0.05) sprintf("individuals with a %s %s have %s trait values at a given age", if (prox$Estimate[i] > 0) "longer" else "shorter",
                                                                                 if (prox$Term[i] == "AFR") "AFR" else "lifespan proxy", "higher")
-                          else "no clear evidence of age-independent selective (dis)appearance"))
+                          else "no clear evidence of an age-independent association"))
   }
   c(out, "Smooth p-values are approximate: treat values near 0.05 with caution. Non-Gaussian estimates are on the link scale.")
 }
@@ -1240,9 +1240,9 @@ gamm_group_comparison <- function(gd, s, progress = NULL) {
   if (nrow(diff_tab)) diff_tab$Smooth <- sub("s(age):.grp_o", "shape difference: ", diff_tab$Smooth, fixed = TRUE)
   best <- tab$Model[[1]]
   close <- tab$Model[is.finite(tab$dAIC) & tab$dAIC < 2]
-  verdict <- if (identical(close, "G") || (best == "G")) "One curve (G) is best supported: no clear evidence that the groups age differently."
-             else if ("G" %in% close) sprintf("%s is best supported, but G (one curve) is within 2 AIC: weak evidence that the groups age differently.", best)
-             else sprintf("%s is best supported and G is more than 2 AIC worse: the groups appear to age differently.", best)
+  verdict <- if (identical(close, "G") || (best == "G")) "One curve (G) has the lowest AIC: no clear evidence that the groups' age curves differ."
+             else if ("G" %in% close) sprintf("%s has the lowest AIC, but G (one curve) is within 2 AIC: weak evidence that the groups' age curves differ.", best)
+             else sprintf("%s has the lowest AIC and G is more than 2 AIC worse: evidence that the groups' estimated age curves differ.", best)
   if (fast) verdict <- paste(verdict, "(Fitted with gamm4 because of the many random-effect levels; structures GS and S need mgcv and were not fitted.)")
   list(ok = TRUE, table = tab, differences = diff_tab, reference = if (isTRUE(od$ok)) levels(od$data$.grp_o)[[1]] else "",
        lrt = gamm_lrt(fits$G, fits$I, "G (one shape) vs I (a curve per group)"), verdict = verdict, n = sum(rows), engine = s$engine, fast = fast)
@@ -1292,7 +1292,7 @@ gamm_proxy_comparison <- function(gd, s, progress = NULL) {
          else if (d[["none"]] >= 2) "age_independent" else "none"
     out$verdicts[[p]] <- v
     out$texts[[p]] <- switch(v,
-      age_dependent = sprintf("Age-dependent %s term best supported (other forms at least 2 AIC worse): the association between %s and the trait changes with age.", p, p),
+      age_dependent = sprintf("The age-dependent %s term has the lowest AIC (other forms at least 2 AIC worse): the association between %s and the trait changes with age, consistent with age-dependent selective %s.", p, p, if (p == "AFR") "appearance" else "disappearance"),
       age_independent = sprintf("An %s term is supported (no-%s model at least 2 AIC worse), but not an age-dependent one: consistent with age-independent selective %s.", p, p, if (p == "AFR") "appearance" else "disappearance"),
       none = sprintf("The model without %s is within 2 AIC of the best: no clear evidence of selective %s through %s.", p, if (p == "AFR") "appearance" else "disappearance", p),
       sprintf("The %s comparison could not be completed: %s did not fit (see Status). Try a simpler model (e.g. a random intercept) and compare again.", p,
@@ -1348,7 +1348,7 @@ gamm_poly_reading <- function(tab) {
   d <- function(m) if (m %in% names(a)) a[[m]] - min(a, na.rm = TRUE) else NA_real_
   out <- character(0)
   if (is.finite(d("No age effect"))) {
-    out <- c(out, if (d("No age effect") > 2) sprintf("Age matters: the model without any age term is %s AIC worse than the best.", format_num(d("No age effect"), 3))
+    out <- c(out, if (d("No age effect") > 2) sprintf("Evidence of an age effect: the model without any age term is %s AIC worse than the best.", format_num(d("No age effect"), 3))
                   else "No clear age effect: the model without age is within 2 AIC of the best.")
   }
   polys <- intersect(c("Linear age", "Quadratic age", "Cubic age"), names(a))
@@ -1359,7 +1359,7 @@ gamm_poly_reading <- function(tab) {
                   else if (gap < -2) sprintf("%s fits better than the smooth by %s AIC: step 5's parametric models describe the shape adequately.", bp, format_num(-gap, 3))
                   else sprintf("The smooth and %s fit about equally well (within 2 AIC): the simpler function is adequate and both approaches should agree.", tolower(bp)))
   }
-  c(out, sprintf("Best supported: %s (ML, same records, one age effect for all groups).", best))
+  c(out, sprintf("Lowest AIC: %s (ML, same records, one age effect for all groups).", best))
 }
 
 # Random-effect standard deviations (mgcv::gam.vcomp).

@@ -210,7 +210,7 @@ shiny::testServer(app, {
   save_ids <- c("save_a5", "save_a6", "save_a7", "save_performance",
                 "save_integrity", "save_distribution", "save_a1", "save_a1_diff", "save_a2", "save_heatmap",
                 "save_sampling", "save_missing_age", "save_missing_var", "save_proxies", "save_a3", "save_a3_compare",
-                "save_b2", "save_models", "save_predictions", "save_coefs", "save_code", "save_overview")
+                "save_b2", "save_models", "save_predictions", "save_coefs", "save_peak", "save_code", "save_overview")
   for (sid in save_ids) do.call(session$setInputs, stats::setNames(list(1), sid))
   cat("Saved results:", length(saved_results()), "of", length(save_ids), "save buttons\n")
   touch(output, c("saved_controls", "saved_ui"))

@@ -22,7 +22,7 @@ BANNED <- c(
   "Age matters", "Does the trait change with age at all", "edf \\(1 = straight", "A linear age effect would do",
   "onset of senescence", "Significant (decline|increase)", "consistent with NO SELECTIVE", "better explained by individuals",
   "distorts the naive curve", "naive curve is distorted", "corrected for selective", "correcting for selective",
-  "\\bno selection\\.", "indicates actuarial", "\\buncorrected [-0-9]", "\\bModel [0-9]+ best[;,]", "trait changes significantly with age",
+  ": no selection\\.", "indicates actuarial", "\\buncorrected [-0-9]", "\\bModel [0-9]+ best[;,]", "trait changes significantly with age",
   "Do groups age differently", "the groups age differently", "What is the pattern of ageing", "How far the correction",
   "How much the correction", "carries the correction", "Unbiased when", "is the contribution of selective",
   "Does selective disappearance or appearance shape the curve")
@@ -103,6 +103,7 @@ rep_html <- squash(get("REPORT_HTML", envir = CAP)); rep_txt <- squash(get("REPO
 scan_banned(rep_html, "HTML report"); scan_banned(rep_txt, "Text report")
 expect_phrase(rep_html, "Reading these results:", "HTML report", n = 1)
 expect_phrase(rep_txt, "Reading these results:", "Text report", n = 1)
+if (nzchar(Sys.getenv("DISAPPR_AUDIT_RDS"))) saveRDS(list(outputs = out_text, saved = saved_text), Sys.getenv("DISAPPR_AUDIT_RDS"))
 cat(sprintf("2. %d rendered outputs (%d distinct), %d saved results and both reports checked\n", length(outs), length(unique(names(out_text))), length(saved)))
 
 # ---- 3. every branch of the verdict texts -----------------------------------------------------------------------

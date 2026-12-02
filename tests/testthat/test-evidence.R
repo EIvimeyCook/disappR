@@ -15,7 +15,7 @@ test_that("every check saved and passing gives strong evidence, worded cautiousl
     entry(list(type = "permutation", pattern = "drops", model = "M4")),
     entry(list(type = "missingness", trait_p = 0.6, percent = 5))), trait = "body mass")
   expect_identical(g$level, "strong")
-  expect_match(g$headline, "suggest")
+  expect_match(g$headline, "pattern consistent with", fixed = TRUE)
   expect_match(g$finding, "body mass")
   expect_false(grepl("outperform|better|worse", g$finding))
   expect_length(g$pending, 0)

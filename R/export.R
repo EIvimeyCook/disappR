@@ -410,7 +410,7 @@ evidence_report_html <- function(entries, trait) {
   gs <- evidence_report_grades(entries, trait)
   if (!length(gs)) return(character(0))
   mark <- c(supports = "&#10003;", caveat = "!", contradicts = "&#10007;", `not saved` = "&ndash;")
-  out <- "<h2>Evidence summary</h2>"
+  out <- c("<h2>Evidence summary</h2>", paste0("<p><em>Reading these results: ", html_escape(READING_NOTE), "</em></p>"))
   for (nm in names(gs)) {
     g <- gs[[nm]]
     out <- c(out, paste0("<h3>", html_escape(nm), "</h3>"), paste0("<p><strong>", html_escape(g$headline), "</strong></p>"))
@@ -434,7 +434,7 @@ evidence_report_text <- function(entries, trait) {
   gs <- evidence_report_grades(entries, trait)
   if (!length(gs)) return(character(0))
   mark <- c(supports = "[+]", caveat = "[!]", contradicts = "[x]", `not saved` = "[ ]")
-  out <- "EVIDENCE SUMMARY"
+  out <- c("EVIDENCE SUMMARY", paste("Reading these results:", READING_NOTE))
   for (nm in names(gs)) {
     g <- gs[[nm]]
     out <- c(out, toupper(nm), g$headline)
@@ -632,7 +632,7 @@ methods_text <- function(entries) {
       " with a ", sub(" \\((lme4|[a-z]+ link)\\)$", "", family_label(mm$family)), " error distribution (", family_link(mm$family), " link) by maximum likelihood. Age entered as a ",
       tolower(mm$age_function %||% "quadratic"), " function", if (isTRUE(mm$standardise)) ", with age and the lifespan proxies standardised" else "",
       ". Following Sanghvi et al. (2026), the models compared were ", and_list(model_desc),
-      ". ALR terms correct for selective disappearance (van de Pol and Verhulst 2006); within-individual centring separates each individual's mean age from within-individual change (van de Pol and Wright 2009).",
+      ". ALR terms adjust for selective disappearance (van de Pol and Verhulst 2006); within-individual centring separates each individual's mean age from within-individual change (van de Pol and Wright 2009).",
       if (!identical(mm$among %||% "linear", "linear")) paste0(" Among-individual terms were entered as higher-order polynomials (", mm$among, ").") else "",
       " Random effects: ", mm$random %||% "a random intercept for each individual", ".",
       if (!identical(mm$disp %||% "constant", "constant")) paste0(" The ", if (identical(mm$family, "gaussian")) "residual variance" else "dispersion", " was modelled as a log-linear function of ",

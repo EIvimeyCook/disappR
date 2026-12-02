@@ -37,3 +37,22 @@ test_that("the saved coefficients line names each selection term and its reading
   expect_true(is.function(term_verdict_line))
   expect_identical(term_verdict_line(list(fits = list(M1 = NULL), coefficients = data.frame()), "M1"), character(0))
 })
+
+test_that("cautious wording (0.25.4): verdicts say 'consistent with', and a positive reading is not mistaken for 'none'", {
+  dep <- saved_meaning("5 Modelling", "Coefficients of Model 9",
+                       "ALR × age supported (p = 0.01). Consistent with age-dependent selective disappearance; no clear evidence of selective appearance, from Model 9 as specified above.")
+  expect_identical(dep$verdict, "age_dependent")
+  expect_match(dep$meaning, "^Consistent with AGE-DEPENDENT")
+  expect_match(dep$meaning, "Individuals ageing at different rates can produce the same pattern", fixed = TRUE)
+  ind <- saved_meaning("5 Modelling", "x", "Consistent with age-independent selective disappearance; no clear evidence of selective appearance")
+  expect_identical(ind$verdict, "age_independent")
+  none <- saved_meaning("5 Modelling", "x", "No clear evidence of selective disappearance or appearance, from Model 4 as specified above.")
+  expect_identical(none$verdict, "none")
+  expect_match(none$meaning, "does not rule it out", fixed = TRUE)
+  for (v in c("age_dependent", "age_independent", "none", "caution", "context"))
+    expect_false(grepl("Points to|is biased|strongest case", saved_meaning("s", "t", verdict = v)$meaning))
+  ok <- concordance_state(list(list(verdict = "age_dependent"), list(verdict = "age_dependent")))
+  expect_match(ok$text, "share the same data and assumptions", fixed = TRUE)
+  expect_true(nzchar(READING_NOTE))
+  expect_match(as.character(reading_note()), "Reading these results", fixed = TRUE)
+})

@@ -286,7 +286,7 @@ model_definition_table <- function(age_function, covars = character(0), random_s
 MODEL_MEANING <- list(
   M1 = list(name = "Naive", proxy = "none", dis = "not accounted for", app = "not accounted for",
        purpose = "Negative control: no selective disappearance term.",
-            text = "No selective disappearance or appearance term. The trajectory mixes within-individual ageing with changes in which individuals are still being sampled, so it is biased when individuals that disappear early differ from the others (negative control)."),
+            text = "No selective disappearance or appearance term. The trajectory mixes within-individual ageing with changes in which individuals are still being sampled, so it can be biased when individuals that disappear early differ from the others (negative control)."),
   M2 = list(name = "Additive ALR", proxy = "ALR (age at last record in the data)", dis = "age-independent", app = "not accounted for",
        purpose = "Age-independent selective disappearance (van de Pol & Verhulst 2006).",
             text = "ALR-based. ALR enters as a main effect, so longer- and shorter-lived individuals may differ by the same amount at every age (van de Pol & Verhulst 2006)."),

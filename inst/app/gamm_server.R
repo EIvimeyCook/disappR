@@ -336,12 +336,12 @@ gamm_deriv_obj <- reactive({
   dv <- gamm_deriv_df(); sim <- gamm_sim()
   dv$lo <- if (sim) dv$lower_sim else dv$lower
   dv$hi <- if (sim) dv$upper_sim else dv$upper
-  dv$sig <- ifelse(dv$hi < 0, "Significant decline", ifelse(dv$lo > 0, "Significant increase", "No clear change"))
+  dv$sig <- ifelse(dv$hi < 0, "Decline (interval below 0)", ifelse(dv$lo > 0, "Increase (interval above 0)", "No clear change"))
   p <- ggplot(dv, aes(age, derivative)) + geom_hline(yintercept = 0, linetype = 2, colour = "grey50") +
     geom_ribbon(aes(ymin = lo, ymax = hi, group = level), fill = "grey70", alpha = 0.45) +
     geom_line(aes(group = level), colour = "grey25") +
     geom_point(data = dv[dv$sig != "No clear change", , drop = FALSE], aes(colour = sig), size = 1.1) +
-    scale_colour_manual(values = c("Significant decline" = "#A50026", "Significant increase" = "#313695"), name = NULL) +
+    scale_colour_manual(values = c("Decline (interval below 0)" = "#A50026", "Increase (interval above 0)" = "#313695"), name = NULL) +
     labs(x = "Age", y = "Rate of change of the trait (slope, link scale)") + theme_disappR(13)
   if (length(unique(dv$level)) > 1) p <- p + facet_wrap(~level)
   p

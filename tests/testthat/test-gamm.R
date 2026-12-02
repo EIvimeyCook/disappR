@@ -91,7 +91,7 @@ test_that("comparisons use the same records even when lifespan is unknown for so
   expect_setequal(pr$Model, c("No age effect", "Linear age", "Quadratic age", "Cubic age", "Smooth of age"))
   expect_true(all(is.finite(pr$AIC)))
   rd <- gamm_poly_reading(pr)
-  expect_match(rd[1], "Age matters")
+  expect_match(rd[1], "Evidence of an age effect")
   expect_match(paste(rd, collapse = " "), "smooth fits better than the best polynomial")
 })
 
@@ -234,9 +234,9 @@ test_that("the guided reading and the check summary answer for the fitted model"
   o <- gamm_output(r)
   g <- gamm_guide(r, o)
   qs <- vapply(g, `[[`, "", "question")
-  expect_true(all(c("1. Does the trait change with age at all?", "2. Is a curve needed, or would a straight line or polynomial do?",
-                    "3. Do the groups age differently, and which group structure fits?", "4. Does selective disappearance or appearance shape the curve?",
-                    "5. What is the pattern of ageing?") %in% qs))
+  expect_true(all(c("1. Is there evidence that the trait changes with age?", "2. Is a curve needed, or would a straight line or polynomial do?",
+                    "3. Do the groups' age curves differ, and which group structure fits?", "4. Is the trait linked to lifespan (ALR or LS) or AFR, and does the link change with age?",
+                    "5. What age pattern does the model estimate?") %in% qs))
   expect_match(g[[3]]$answer, "structure GI")
   expect_match(g[[1]]$next_step, "Is a smooth needed")
   pr <- gamm_parametric_reference(gd, utils::modifyList(gamm_defaults(), list(k = 6)))

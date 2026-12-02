@@ -3076,7 +3076,7 @@ server <- function(input, output, session) {
     e <- effects_store()
     if (is.null(e) || !nrow(e)) return(nothing_to_save())
     add_saved("5 Modelling", "Effect sizes", verdict = "context",
-              text = "How far the correction moved the ageing slope, and the size of the lifespan association, on the trait's own scale.",
+              text = "How far adding lifespan or AFR terms moved the ageing slope, and the size of the lifespan association, on the trait's own scale.",
               tables = list(`Effect sizes` = e))
   }))
   output$perm_model_ui <- renderUI({
@@ -4163,7 +4163,7 @@ server <- function(input, output, session) {
               tables = list(`Stored models` = tab))
   }))
 
-  # ---- peak age and onset of senescence, for every fitted model ----
+  # ---- peak age and onset of the final decline, for every fitted model ----
   peak_all <- reactive({
     r <- fitted_models()
     lapply(stats::setNames(names(r$fits), names(r$fits)), function(m) {
@@ -4200,7 +4200,7 @@ server <- function(input, output, session) {
     tab <- safe_get(peak_table_df())
     z <- safe_get(peak_all())
     if (is.null(tab) || is.null(z)) return(nothing_to_save("Fit models first."))
-    add_saved("5 Modelling", "Peak age and onset of senescence", text = vapply(z, peak_onset_sentence, character(1)),
+    add_saved("5 Modelling", "Peak age and onset of the final decline", text = vapply(z, peak_onset_sentence, character(1)),
               tables = list(`Peak and onset` = tab))
   }))
 

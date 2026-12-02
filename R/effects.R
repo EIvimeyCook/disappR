@@ -67,7 +67,7 @@ selection_effect_sizes <- function(res, dat = NULL) {
     se <- sqrt(bm$se^2 + b1$se^2)   # conservative: the two fits share data, so this interval is wide
     add(paste0("Change in ageing slope, Model 1 to ", model_label(m)), d, se,
         paste(scale_word, "per unit age"),
-        sprintf("uncorrected %.4g, corrected %.4g%s", b1$est, bm$est,
+        sprintf("without lifespan terms %.4g, with them %.4g%s", b1$est, bm$est,
                 if (abs(b1$est) > 1e-12) sprintf(" (%+.0f%%)", 100 * d / abs(b1$est)) else ""))
   }
 

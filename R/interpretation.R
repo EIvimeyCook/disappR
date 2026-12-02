@@ -104,7 +104,7 @@ interpret_model_terms <- function(res, m) {
   has_term <- function(v) any(vapply(term_parts, function(pp) any(pp %in% c(v, paste0(v, 2:3), paste0("a.", v), paste0("b.", v))), logical(1)))
   has_mean <- any(grepl("^mean_f[1-3]$", ct$Raw_term) | grepl("(^|:)mean_f[1-3](:|$)", ct$Raw_term))
   if (!has_term("ALR") && !has_term("LS") && !has_term("AFR") && !has_mean) {
-    return(paste0(model_label(m), " has no selective disappearance or appearance term: its trajectory describes the sampled records and is biased if individuals that disappear early differ from the others."))
+    return(paste0(model_label(m), " has no selective disappearance or appearance term: its trajectory describes the sampled records and can be biased if individuals that disappear early differ from the others."))
   }
   count <- !identical(res$family, "gaussian")
   d <- res$data
@@ -296,7 +296,7 @@ consistency_notes <- function(r, deviation = NULL, a2_trend = NULL) {
     p24 <- if ("Model 2 vs Model 4" %in% l$Comparison) l$P_value[l$Comparison == "Model 2 vs Model 4"][[1]] else NA_real_
     if (is.finite(p24)) {
       if (best %in% c("Model 4", "Model 8", "Model 9") && p24 >= 0.05) {
-        out <- c(out, sprintf("%s has the lowest AIC, but the likelihood-ratio test of the ALR \u00d7 age terms (Model 2 vs 4) is not significant (p = %s): AIC penalises extra parameters less than a 5%% test, so the evidence for age-dependent selective disappearance is weak.", best, format_p(p24)))
+        out <- c(out, sprintf("%s has the lowest AIC, but the likelihood-ratio test of the ALR \u00d7 age terms (Model 2 vs 4) is not significant (p = %s): AIC penalises extra parameters less than a 5%% test, so the evidence that the ALR\u2013trait association changes with age is weak.", best, format_p(p24)))
       }
       if (best %in% c("Model 1", "Model 2") && p24 < 0.05) {
         out <- c(out, sprintf("%s has the lowest AIC, but the likelihood-ratio test of the ALR \u00d7 age terms is significant (p = %s): the two criteria disagree, and both are worth reporting.", best, format_p(p24)))
@@ -346,6 +346,9 @@ consistency_notes <- function(r, deviation = NULL, a2_trend = NULL) {
 saved_meaning <- function(section, title, text = character(0), verdict = NA_character_) {
   tt <- tolower(paste(c(title, text), collapse = " "))
   guess <- function() {
+    # a positive reading first: a text can be consistent with one process and show no clear evidence of another
+    if (grepl("consistent with (an )?age-dependent", tt)) return("age_dependent")
+    if (grepl("consistent with (an )?age-independent", tt)) return("age_independent")
     if (grepl("no clear evidence|no selective|not clearly supported", tt)) return("none")
     if (grepl("age-dependent|changes with age|larger at older|interaction", tt)) return("age_dependent")
     if (grepl("age-independent|similar amount at all ages|similar in size across ages", tt)) return("age_independent")
@@ -354,9 +357,9 @@ saved_meaning <- function(section, title, text = character(0), verdict = NA_char
   }
   v <- if (!is.na(verdict)) verdict else guess()
   lab <- switch(v,
-    age_dependent = "Points to AGE-DEPENDENT selective disappearance: the lifespan-trait association changes with age, so the uncorrected ageing trajectory is biased in shape and level.",
-    age_independent = "Points to AGE-INDEPENDENT selective disappearance: longer- and shorter-lived individuals differ by a similar amount at all ages, so the shape of the ageing trajectory is largely unaffected.",
-    none = "No clear selective disappearance in this panel: the ageing trajectory here is not obviously distorted by which individuals remain. Absence of evidence is not evidence of absence.",
+    age_dependent = "Consistent with AGE-DEPENDENT selective disappearance: the lifespan-trait association changes with age, so an analysis without a lifespan term may misestimate the shape and level of ageing. Individuals ageing at different rates can produce the same pattern.",
+    age_independent = "Consistent with AGE-INDEPENDENT selective disappearance: longer- and shorter-lived individuals differ by a similar amount at all ages, so the shape of the ageing trajectory is likely little affected.",
+    none = "No clear evidence of selective disappearance in this panel. This does not rule it out, especially when few individuals reach old age.",
     caution = "Caution for the ageing interpretation: this panel flags a limitation that weakens any conclusion drawn from the others.",
     "Context for the ageing analysis: describes the data, sampling or model fit rather than selective disappearance itself.")
   list(verdict = v, meaning = lab)
@@ -381,7 +384,7 @@ concordance_state <- function(saved) {
   }
   if (n_kinds == 1) {
     return(list(state = "Concordant",
-                text = sprintf("All %d saved results that address selective disappearance point the same way (%s). Independent lines of evidence agreeing is the strongest case this app can make, though it still describes a pattern rather than a mechanism.",
+                text = sprintf("All %d saved results that address selective disappearance point the same way (%s). Agreement strengthens the case, but these checks share the same data and assumptions, and they describe a pattern rather than its cause.",
                                length(subst), unique(subst))))
   }
   list(state = "Mixed",
@@ -416,7 +419,9 @@ term_verdict_line <- function(res, m) {
     if (identical(v, "AFR")) { if (!identical(k, "none")) app <- k } else if (!identical(k, "none") && identical(dis, "none")) dis <- k
   }
   if (!length(bits)) return(paste0(model_label(m), " has no selective disappearance or appearance term."))
-  verdict <- paste0(switch(dis, none = "no selective disappearance", paste(dis, "selective disappearance")), " and ",
-                    switch(app, none = "no selective appearance", paste(app, "selective appearance")))
-  paste0(paste(bits, collapse = "; "), ". Consistent with ", verdict, ", from ", model_label(m), " as specified above.")
+  pos <- c(if (!identical(dis, "none")) paste(dis, "selective disappearance"), if (!identical(app, "none")) paste(app, "selective appearance"))
+  neg <- c(if (identical(dis, "none")) "selective disappearance", if (identical(app, "none")) "selective appearance")
+  verdict <- paste(c(if (length(pos)) paste("Consistent with", paste(pos, collapse = " and ")),
+                     if (length(neg)) paste(if (length(pos)) "no clear evidence of" else "No clear evidence of", paste(neg, collapse = " or "))), collapse = "; ")
+  paste0(paste(bits, collapse = "; "), ". ", verdict, ", from ", model_label(m), " as specified above.")
 }

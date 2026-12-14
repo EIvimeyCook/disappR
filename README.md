@@ -394,6 +394,9 @@ this repository" button gives formatted APA and BibTeX.
 Edward R. Ivimey-Cook — <e.ivimeycook@gmail.com> —
 [ORCID 0000-0003-4910-0443](https://orcid.org/0000-0003-4910-0443)
 
+## AI Use statement
+Claude Opus 5.5 has been used to build this app. Specifically, while the core analysis is based on the MEE paper (Sanghvi et al., 2026) including the fit of Models 1-6 and the decomposition method and various visualisation steps, the rest of the harness required for this app: Use Interface, save options, other visualisation steps, import and access of datafiles, backend interface and test runs, additional modelling steps (e.g. heterogeneous variance or quadratic centring terms, GAMMs, permutation tests), have all been executed and pushed on the repo using Claude. KS and EIC have tested the app extensively to failures and correctness of the code, including ensuring that the 18 bundled empirical datasets are largely replicable (wherever the settings are able to exactly match their paper's model), and all simulation results in our MEE study are exactly replicable. Note that the app is only a companion to the MEE paper, and the code for the paper is separate and available on DRYAD.
+
 ## License
 
 The disappR code is released under the [MIT License](LICENSE.md). The bundled
